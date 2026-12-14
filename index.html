@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة تكسير الحروف | Taksir al-Huruf Calculator</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --card: #fffdf8;
+      --ink: #2b2118;
+      --muted: #6e5c49;
+      --accent: #8b4513;
+      --accent-soft: #efe3cf;
+      --border: #d7c7ad;
+      --gold: #b08330;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Amiri", "Traditional Arabic", "Segoe UI", Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #fbf7ef, var(--bg));
+      color: var(--ink);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button, select {
+      font-family: inherit;
+      font-size: 0.95rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button:hover { opacity: 0.92; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(43, 33, 24, 0.05);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      color: var(--accent);
+      border-bottom: 1px dashed var(--border);
+      padding-bottom: 6px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 10px 0 6px;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 1.08rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    textarea { resize: vertical; min-height: 74px; }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .options-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .step-box {
+      background: #faf5eb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .step-title {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .big-num {
+      font-size: 1.45rem;
+      font-weight: 700;
+      word-break: break-all;
+      color: #1f160e;
+      direction: ltr;
+      unicode-bidi: plaintext;
+    }
+
+    .letter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.88rem;
+    }
+
+    .talisman-wrap {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .talisman-frame {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      min-height: 290px;
+      border: 3px double var(--gold);
+      border-radius: 14px;
+      background: linear-gradient(145deg, #fffdf9, #f9f1e2);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      box-shadow: inset 0 0 0 6px rgba(176, 131, 48, 0.12);
+    }
+
+    .tawakkul-ring {
+      font-size: 1.05rem;
+      color: var(--ink);
+      line-height: 1.8;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      width: 100%;
+    }
+
+    .talisman-center {
+      margin: 18px 0;
+      padding: 16px 22px;
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      background: #fff;
+      max-width: 100%;
+    }
+
+    .talisman-number {
+      font-size: 1.8rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      word-break: break-all;
+      color: var(--accent);
+    }
+
+    .meta-note {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      header, .no-print { display: none !important; }
+      .card { border: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1 id="app-title">حاسبة تكسير الحروف</h1>
+        <p class="subtitle" id="app-subtitle">استناداً إلى حساب الجمل والعدد الكبير للأسماء الحسنى</p>
+      </div>
+      <div class="toolbar no-print">
+        <button id="lang-btn" onclick="toggleLang()">English</button>
+        <button onclick="loadManuscriptExample()" id="btn-example">مثال الكتاب</button>
+        <button onclick="window.print()" id="btn-print">طباعة الطلسم</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Inputs Card -->
+      <section class="card no-print">
+        <h2 id="sec-inputs">١. المدخلات والإعدادات</h2>
+
+        <label for="sentence" id="lbl-sentence">الجملة المطلوبة (للحساب بالجمل):</label>
+        <textarea id="sentence" oninput="calculate()">فلان بن فلانة لا يقبل في الخدمة العسكرية</textarea>
+
+        <label for="divine-name" id="lbl-name">الاسم المناسب (لحساب عدده الكبير):</label>
+        <input type="text" id="divine-name" value="مانع" oninput="calculate()" />
+
+        <div class="presets">
+          <span class="chip" onclick="setDivineName('مانع')">مانع</span>
+          <span class="chip" onclick="setDivineName('قادر')">قادر</span>
+          <span class="chip" onclick="setDivineName('فتاح')">فتاح</span>
+          <span class="chip" onclick="setDivineName('رزاق')">رزاق</span>
+          <span class="chip" onclick="setDivineName('ودود')">ودود</span>
+          <span class="chip" onclick="setDivineName('لطيف')">لطيف</span>
+          <span class="chip" onclick="setDivineName('حفيظ')">حفيظ</span>
+        </div>
+
+        <label for="tawakkul" id="lbl-tawakkul">صيغة التوكل حول الطلسم:</label>
+        <textarea id="tawakkul" oninput="calculate()">توكلوا يا خدام هذا الطلسم بمنع فلان بن فلانة من القبول في الخدمة العسكرية</textarea>
+
+        <div class="options-row">
+          <div>
+            <label for="abjad-mode" id="lbl-abjad">نظام الجمل:</label>
+            <select id="abjad-mode" onchange="calculate()">
+              <option value="mashriqi">مشرقي (القياسي)</option>
+              <option value="maghribi">مغربي</option>
+            </select>
+          </div>
+          <div>
+            <label for="numeral-mode" id="lbl-numerals">الأرقام:</label>
+            <select id="numeral-mode" onchange="calculate()">
+              <option value="ar">عربية مشرقية (١٢٣)</option>
+              <option value="en">غربية (123)</option>
+            </select>
+          </div>
+          <div>
+            <label for="taa-mode" id="lbl-taa">حرف (ة):</label>
+            <select id="taa-mode" onchange="calculate()">
+              <option value="5">كالهاء = 5</option>
+              <option value="400">كالتاء = 400</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Calculation Breakdown Card -->
+      <section class="card">
+        <h2 id="sec-steps">٢. خطوات الحساب التفصيلية</h2>
+
+        <div class="step-box">
+          <div class="step-title" id="st1-title">أ) حساب الجملة بالجمل (S)</div>
+          <div class="big-num" id="res-s">—</div>
+          <div class="letter-pills" id="sentence-breakdown"></div>
+        </div>
+
+        <div class="step-box">
+          <div class="step-title" id="st2-title">ب) ضرب الجملة في نفسها (R₁ = S × S)</div>
+          <div class="big-num" id="res-r1">—</div>
+        </div>
+
+        <div class="step-box">
+          <div class="step-title" id="st3-title">ج) ضرب الناتج في نفسه (R₂ = R₁ × R₁)</div>
+          <div class="big-num" id="res-r2">—</div>
+        </div>
+
+        <div class="step-box">
+          <div class="step-title" id="st4-title">د) الاسم بالعدد الكبير (البسط الحرفي) × ٧</div>
+          <div id="name-breakdown" class="letter-pills"></div>
+          <div style="margin-top:8px;">
+            <span id="lbl-name-sum">المجموع:</span> <strong id="res-name-sum">—</strong>
+            &nbsp;|&nbsp;
+            <span id="lbl-name-x7">× ٧ =</span> <strong id="res-name-x7">—</strong>
+          </div>
+        </div>
+
+        <div class="step-box" style="border-color: var(--accent); background: #f8efe0;">
+          <div class="step-title" id="st5-title">هـ) النتيجة النهائية (R₂ × الاسم × ٧)</div>
+          <div class="big-num" id="res-final">—</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Talisman & Tawakkul Preview -->
+    <section class="card" style="margin-top: 18px;">
+      <h2 id="sec-talisman">٣. معاينة الطلسم وحوله التوكل</h2>
+      <div class="talisman-wrap">
+        <div class="talisman-frame">
+          <div class="tawakkul-ring" id="tawakkul-top"></div>
+
+          <div class="talisman-center">
+            <div class="talisman-number" id="talisman-num">—</div>
+          </div>
+
+          <div class="tawakkul-ring" id="tawakkul-bottom"></div>
+        </div>
+      </div>
+      <p class="meta-note" id="manuscript-note">
+        ملاحظة من المخطوط: تُعمل ٧ ورقات، في كل ورقة فص صغير من اللبان الذكر وتُلقى في النار واحدة بعد أخرى بعد انقطاع الدخان، في ساعة عطارد وساعة القمر.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const MASHRIQI = {
+      'ا': 1, 'ب': 2, 'ج': 3, 'د': 4, 'ه': 5, 'و': 6, 'ز': 7, 'ح': 8, 'ط': 9,
+      'ي': 10, 'ك': 20, 'ل': 30, 'م': 40, 'ن': 50, 'س': 60, 'ع': 70, 'ف': 80, 'ص': 90,
+      'ق': 100, 'ر': 200, 'ش': 300, 'ت': 400, 'ث': 500, 'خ': 600, 'ذ': 700, 'ض': 800, 'ظ': 900, 'غ': 1000
+    };
+
+    const MAGHRIBI = {
+      ...MASHRIQI,
+      'ص': 60, 'ض': 90, 'س': 300, 'ش': 1000, 'ظ': 800, 'غ': 900
+    };
+
+    // Standard spelled-out letter names (البسط الحرفي)
+    const LETTER_SPELLING = {
+      'ا': 'ألف', 'ب': 'با', 'ج': 'جيم', 'د': 'دال', 'ه': 'ها', 'و': 'واو',
+      'ز': 'زاي', 'ح': 'حا', 'ط': 'طا', 'ي': 'يا', 'ك': 'كاف', 'ل': 'لام',
+      'م': 'ميم', 'ن': 'نون', 'س': 'سين', 'ع': 'عين', 'ف': 'فا', 'ص': 'صاد',
+      'ق': 'قاف', 'ر': 'را', 'ش': 'شين', 'ت': 'تا', 'ث': 'ثا', 'خ': 'خا',
+      'ذ': 'ذال', 'ض': 'ضاد', 'ظ': 'ظا', 'غ': 'غين'
+    };
+
+    let currentLang = 'ar';
+
+    const I18N = {
+      ar: {
+        title: 'حاسبة تكسير الحروف',
+        subtitle: 'استناداً إلى حساب الجمل والعدد الكبير للأسماء الحسنى',
+        langBtn: 'English',
+        btnExample: 'مثال الكتاب',
+        btnPrint: 'طباعة الطلسم',
+        secInputs: '١. المدخلات والإعدادات',
+        lblSentence: 'الجملة المطلوبة (للحساب بالجمل):',
+        lblName: 'الاسم المناسب (لحساب عدده الكبير):',
+        lblTawakkul: 'صيغة التوكل حول الطلسم:',
+        lblAbjad: 'نظام الجمل:',
+        lblNumerals: 'الأرقام:',
+        lblTaa: 'حرف (ة):',
+        secSteps: '٢. خطوات الحساب التفصيلية',
+        st1: 'أ) حساب الجملة بالجمل (S)',
+        st2: 'ب) ضرب الجملة في نفسها (R₁ = S × S)',
+        st3: 'ج) ضرب الناتج في نفسه (R₂ = R₁ × R₁)',
+        st4: 'د) الاسم بالعدد الكبير (البسط الحرفي) × ٧',
+        lblNameSum: 'المجموع:',
+        lblNameX7: '× ٧ =',
+        st5: 'هـ) النتيجة النهائية (R₂ × الاسم × ٧)',
+        secTalisman: '٣. معاينة الطلسم وحوله التوكل',
+        note: 'ملاحظة من المخطوط: تُعمل ٧ ورقات، في كل ورقة فص صغير من اللبان الذكر وتُلقى في النار واحدة بعد أخرى بعد انقطاع الدخان، في ساعة عطارد وساعة القمر.'
+      },
+      en: {
+        title: 'Taksir al-Huruf Calculator',
+        subtitle: 'Based on Arabic Abjad (Jummal) & Letter-Spelling ("Large Number")',
+        langBtn: 'العربية',
+        btnExample: 'Book Example',
+        btnPrint: 'Print Talisman',
+        secInputs: '1. Inputs & Settings',
+        lblSentence: 'Target Sentence (for Abjad sum):',
+        lblName: 'Appropriate Divine Name (for Large Number):',
+        lblTawakkul: 'Tawakkul Invocation (surrounding text):',
+        lblAbjad: 'Abjad System:',
+        lblNumerals: 'Numerals:',
+        lblTaa: 'Letter (ة):',
+        secSteps: '2. Step-by-Step Calculation',
+        st1: 'a) Sentence Abjad Sum (S)',
+        st2: 'b) Sentence Squared (R₁ = S × S)',
+        st3: 'c) Result Squared (R₂ = R₁ × R₁)',
+        st4: 'd) Divine Name Large Number × 7',
+        lblNameSum: 'Sum:',
+        lblNameX7: '× 7 =',
+        st5: 'e) Final Result (R₂ × Name × 7)',
+        secTalisman: '3. Talisman & Tawakkul Preview',
+        note: 'Manuscript note: Prepare 7 papers, each with a small piece of frankincense (Luban Dhakar), burned sequentially after smoke clears during the hour of Mercury and the hour of the Moon.'
+      }
+    };
+
+    function toggleLang() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      const t = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('app-title').textContent = t.title;
+      document.getElementById('app-subtitle').textContent = t.subtitle;
+      document.getElementById('lang-btn').textContent = t.langBtn;
+      document.getElementById('btn-example').textContent = t.btnExample;
+      document.getElementById('btn-print').textContent = t.btnPrint;
+      document.getElementById('sec-inputs').textContent = t.secInputs;
+      document.getElementById('lbl-sentence').textContent = t.lblSentence;
+      document.getElementById('lbl-name').textContent = t.lblName;
+      document.getElementById('lbl-tawakkul').textContent = t.lblTawakkul;
+      document.getElementById('lbl-abjad').textContent = t.lblAbjad;
+      document.getElementById('lbl-numerals').textContent = t.lblNumerals;
+      document.getElementById('lbl-taa').textContent = t.lblTaa;
+      document.getElementById('sec-steps').textContent = t.secSteps;
+      document.getElementById('st1-title').textContent = t.st1;
+      document.getElementById('st2-title').textContent = t.st2;
+      document.getElementById('st3-title').textContent = t.st3;
+      document.getElementById('st4-title').textContent = t.st4;
+      document.getElementById('lbl-name-sum').textContent = t.lblNameSum;
+      document.getElementById('lbl-name-x7').textContent = t.lblNameX7;
+      document.getElementById('st5-title').textContent = t.st5;
+      document.getElementById('sec-talisman').textContent = t.secTalisman;
+      document.getElementById('manuscript-note').textContent = t.note;
+    }
+
+    function normalizeChar(ch, taaMode) {
+      if ('أإآٱ'.includes(ch)) return 'ا';
+      if (ch === 'ى') return 'ي';
+      if (ch === 'ة') return taaMode === '400' ? 'ت' : 'ه';
+      if (ch === 'ؤ') return 'و';
+      if (ch === 'ئ') return 'ي';
+      return ch;
+    }
+
+    function stripDiacritics(str) {
+      return str.replace(/[\u064B-\u065F\u0670\u0640]/g, '');
+    }
+
+    function formatBigInt(val, mode) {
+      const str = val.toString();
+      if (mode === 'en') return str;
+      const arDigits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+      return str.replace(/\d/g, d => arDigits[Number(d)]);
+    }
+
+    function getAbjadMap() {
+      return document.getElementById('abjad-mode').value === 'maghribi' ? MAGHRIBI : MASHRIQI;
+    }
+
+    function abjadSum(text, map, taaMode) {
+      const clean = stripDiacritics(text);
+      let total = 0n;
+      const details = [];
+      for (const rawCh of clean) {
+        const ch = normalizeChar(rawCh, taaMode);
+        if (map[ch] !== undefined) {
+          const v = BigInt(map[ch]);
+          total += v;
+          details.push({ raw: rawCh, norm: ch, val: v });
+        }
+      }
+      return { total, details };
+    }
+
+    function largeNumberSum(nameText, map, taaMode) {
+      const clean = stripDiacritics(nameText);
+      let total = 0n;
+      const details = [];
+      for (const rawCh of clean) {
+        const ch = normalizeChar(rawCh, taaMode);
+        const spelled = LETTER_SPELLING[ch];
+        if (spelled) {
+          const { total: letterVal } = abjadSum(spelled, map, taaMode);
+          total += letterVal;
+          details.push({ letter: rawCh, spelled, val: letterVal });
+        }
+      }
+      return { total, details };
+    }
+
+    function setDivineName(name) {
+      document.getElementById('divine-name').value = name;
+      calculate();
+    }
+
+    function loadManuscriptExample() {
+      document.getElementById('sentence').value = 'فلان بن فلانة لا يقبل في الخدمة العسكرية';
+      document.getElementById('divine-name').value = 'مانع';
+      document.getElementById('tawakkul').value = 'توكلوا يا خدام هذا الطلسم بمنع فلان بن فلانة من القبول في الخدمة العسكرية';
+      calculate();
+    }
+
+    function calculate() {
+      const sentence = document.getElementById('sentence').value;
+      const divineName = document.getElementById('divine-name').value;
+      const tawakkul = document.getElementById('tawakkul').value;
+      const numMode = document.getElementById('numeral-mode').value;
+      const taaMode = document.getElementById('taa-mode').value;
+      const map = getAbjadMap();
+
+      // Step 1: Sentence Abjad
+      const sRes = abjadSum(sentence, map, taaMode);
+      const S = sRes.total;
+
+      // Step 2 & 3: Double Squaring
+      const R1 = S * S;
+      const R2 = R1 * R1;
+
+      // Step 4: Divine Name Large Number x 7
+      const nameRes = largeNumberSum(divineName, map, taaMode);
+      const N = nameRes.total;
+      const N7 = N * 7n;
+
+      // Step 5: Final
+      const finalVal = R2 * N7;
+
+      // Render numbers
+      document.getElementById('res-s').textContent = formatBigInt(S, numMode);
+      document.getElementById('res-r1').textContent = formatBigInt(R1, numMode);
+      document.getElementById('res-r2').textContent = formatBigInt(R2, numMode);
+      document.getElementById('res-name-sum').textContent = formatBigInt(N, numMode);
+      document.getElementById('res-name-x7').textContent = formatBigInt(N7, numMode);
+      document.getElementById('res-final').textContent = formatBigInt(finalVal, numMode);
+      document.getElementById('talisman-num').textContent = formatBigInt(finalVal, numMode);
+
+      // Render word-by-word sentence summary pills
+      const sWrap = document.getElementById('sentence-breakdown');
+      sWrap.innerHTML = '';
+      const words = stripDiacritics(sentence).trim().split(/\s+/).filter(Boolean);
+      words.forEach(w => {
+        const wSum = abjadSum(w, map, taaMode).total;
+        const span = document.createElement('span');
+        span.className = 'pill';
+        span.textContent = `${w}: ${formatBigInt(wSum, numMode)}`;
+        sWrap.appendChild(span);
+      });
+
+      // Render letter-by-letter Divine Name spelling pills
+      const nWrap = document.getElementById('name-breakdown');
+      nWrap.innerHTML = '';
+      nameRes.details.forEach(item => {
+        const span = document.createElement('span');
+        span.className = 'pill';
+        span.textContent = `${item.spelled} = ${formatBigInt(item.val, numMode)}`;
+        nWrap.appendChild(span);
+      });
+
+      // Render Tawakkul framing
+      const cleanTawakkul = tawakkul.trim() || '—';
+      document.getElementById('tawakkul-top').textContent = cleanTawakkul;
+      document.getElementById('tawakkul-bottom').textContent = cleanTawakkul;
+    }
+
+    calculate();
+  </script>
+</body>
+</html>
